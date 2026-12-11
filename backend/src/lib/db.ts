@@ -9,5 +9,11 @@ function createClient() {
   return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: process.env.VERCEL ? 3 : 10 }) });
 }
 
-export const db = globalForDb.prisma ?? createClient();
-if (process.env.NODE_ENV !== "production") globalForDb.prisma = db;
+/** Dibuat saat pertama dipakai (bukan saat import), supaya /health tetap menjawab walau env belum lengkap. */
+export const db: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = (globalForDb.prisma ??= createClient());
+    const value = Reflect.get(client, prop, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});

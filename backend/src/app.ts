@@ -29,7 +29,15 @@ app.use("*", async (c, next) => {
 });
 
 app.get("/", (c) => c.json({ name: "tsemicolon-api", ok: true }));
-app.get("/health", (c) => c.json({ ok: true }));
+app.get("/health", (c) =>
+  c.json({
+    ok: true,
+    // Hanya ada/tidaknya, bukan nilainya.
+    env: Object.fromEntries(
+      ["DATABASE_URL", "AUTH_SECRET", "FRONTEND_URL", "ALLOWED_ORIGINS", "REVALIDATE_SECRET"].map((k) => [k, !!process.env[k]]),
+    ),
+  }),
+);
 
 const v1 = new Hono<Env>();
 v1.route("/admin", adminRoutes);
