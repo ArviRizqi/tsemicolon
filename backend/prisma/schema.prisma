@@ -1,0 +1,307 @@
+// Skema database Tsemicolon (PostgreSQL). Bentuknya mengikuti src/lib/types.ts.
+// Konvensi: tabel snake_case lewat @@map; waktu selalu timestamptz (UTC).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PostType {
+  poem
+  prose
+  quote
+}
+
+/// Bahasa isi tulisan atau topik (bukan bahasa antarmuka).
+enum Lang {
+  id
+  en
+}
+
+enum ReportReason {
+  plagiarism
+  spam
+  harassment
+  other
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+// ─── Pengguna dan autentikasi (tabel Auth.js ikut disiapkan) ─────────────
+
+model User {
+  id            String    @id @default(cuid())
+  /// Selalu huruf kecil; aturan format dijaga CHECK di migrasi.
+  username      String    @unique
+  displayName   String    @map("display_name")
+  /// Selalu huruf kecil (dinormalkan di aplikasi).
+  email         String    @unique
+  emailVerified DateTime? @map("email_verified") @db.Timestamptz
+  /// Hash argon2/bcrypt. Null untuk akun tanpa kata sandi (OAuth atau akun contoh).
+  passwordHash  String?   @map("password_hash")
+  image         String?
+  bio           String?
+  role          Role      @default(USER)
+  /// Akun dinonaktifkan admin: tidak bisa masuk, sesi lama langsung tak berlaku.
+  suspendedAt   DateTime? @map("suspended_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  accounts  Account[]
+  sessions  Session[]
+  posts     Post[]
+  comments  Comment[]
+  threads   Thread[]
+  adminLogs AdminLog[]
+  echoes    Echo[]
+  saves     Save[]
+  reports   Report[]
+  following Follow[]  @relation("follower")
+  followers Follow[]  @relation("following")
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime @db.Timestamptz
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ─── Tulisan dan interaksi ───────────────────────────────────────────────
+
+model Post {
+  id          String    @id @default(cuid())
+  /// Dipakai di URL: /tulisan/[slug]
+  slug        String    @unique
+  type        PostType
+  lang        Lang
+  /// Kutipan tidak punya judul.
+  title       String?
+  body        String
+  /// Atribusi kutipan (wajib untuk type = quote; dijaga CHECK di migrasi).
+  sourceNote  String?   @map("source_note")
+  tags        String[]
+  authorId    String    @map("author_id")
+  publishedAt DateTime  @default(now()) @map("published_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  /// Penghapusan lunak: tulisan disembunyikan tanpa menghapus jejak moderasi.
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
+
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  echoes   Echo[]
+  saves    Save[]
+  comments Comment[]
+  reports  Report[]
+
+  @@index([publishedAt(sort: Desc)])
+  @@index([authorId, publishedAt(sort: Desc)])
+  @@index([type, lang])
+  @@index([tags], type: Gin)
+  @@map("posts")
+}
+
+/// "Gema": pembaca menyebarkan tulisan ke orang lain. Satu per pengguna per tulisan.
+model Echo {
+  userId    String   @map("user_id")
+  postId    String   @map("post_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+  @@map("echoes")
+}
+
+/// "Simpan": koleksi pribadi.
+model Save {
+  userId    String   @map("user_id")
+  postId    String   @map("post_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
+  @@map("saves")
+}
+
+model Follow {
+  followerId  String   @map("follower_id")
+  followingId String   @map("following_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  follower  User @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+// ─── Diskusi buku ────────────────────────────────────────────────────────
+
+/// Daftar buku dikurasi pengelola, bukan pengguna.
+model Book {
+  id     String @id @default(cuid())
+  slug   String @unique
+  title  String
+  author String
+  /// Deskripsi per bahasa antarmuka: { "id": "...", "en": "..." }
+  blurb  Json
+
+  threads Thread[]
+
+  @@map("books")
+}
+
+model Thread {
+  id        String   @id @default(cuid())
+  bookId    String   @map("book_id")
+  lang      Lang
+  title     String
+  body      String
+  authorId  String   @map("author_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  book     Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  reports  Report[]
+
+  @@index([bookId, createdAt(sort: Desc)])
+  @@map("threads")
+}
+
+/// Tanggapan pada tulisan ATAU balasan pada topik: tepat satu dari postId/threadId
+/// terisi (dijaga CHECK di migrasi).
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  authorId  String   @map("author_id")
+  postId    String?  @map("post_id")
+  threadId  String?  @map("thread_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  author  User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  thread  Thread?  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  reports Report[]
+
+  @@index([postId, createdAt])
+  @@index([threadId, createdAt])
+  @@map("comments")
+}
+
+// ─── Moderasi dan lain-lain ──────────────────────────────────────────────
+
+/// Laporan atas tulisan, tanggapan, atau topik: tepat satu target (CHECK di migrasi).
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String       @map("reporter_id")
+  postId     String?      @map("post_id")
+  commentId  String?      @map("comment_id")
+  threadId   String?      @map("thread_id")
+  reason     ReportReason
+  note       String       @default("")
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  reporter User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  post     Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment  Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  thread   Thread?  @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+/// Prompt menulis pekan ini: { "id": "...", "en": "..." }. Yang aktif terbaru dipakai.
+model WeeklyPrompt {
+  id        String   @id @default(cuid())
+  text      Json
+  startsAt  DateTime @default(now()) @map("starts_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([startsAt(sort: Desc)])
+  @@map("weekly_prompts")
+}
+
+/// Penghitung pembatas laju (jendela tetap); lihat src/lib/rate-limit.ts.
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime @default(now()) @map("window_start") @db.Timestamptz(3)
+
+  @@index([windowStart])
+  @@map("rate_limits")
+}
+
+/// Jejak tindakan admin (siapa melakukan apa). Username disalin agar log tetap terbaca bila akun dihapus.
+model AdminLog {
+  id            String   @id @default(cuid())
+  adminId       String?  @map("admin_id")
+  adminUsername String   @map("admin_username")
+  action        String
+  targetType    String   @map("target_type")
+  targetId      String   @map("target_id")
+  summary       String   @default("")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  admin User? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("admin_logs")
+}

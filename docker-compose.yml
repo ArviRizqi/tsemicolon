@@ -1,0 +1,16 @@
+# Hanya PostgreSQL untuk pengembangan lokal. (Produksi memakai Neon, lihat README.)
+# Pakai: docker compose up -d   ->   DATABASE_URL=postgresql://tsemicolon:dev@localhost:5432/tsemicolon
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tsemicolon
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: tsemicolon
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
