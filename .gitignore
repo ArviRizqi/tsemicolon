@@ -54,3 +54,5 @@ next-env.d.ts
 .vercel
 .neon
 backend/src/generated
+
+backend/dist
