@@ -1,0 +1,37 @@
+{
+  "name": "tsemicolon-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/serve.ts",
+    "start": "tsx src/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma migrate deploy && npm run build:api",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "admin": "node scripts/make-admin.mjs",
+    "set-password": "node scripts/set-password.mjs",
+    "build:api": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node20 --outfile=api/index.mjs --external:pg-native --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\""
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "hono": "^4.9.0",
+    "pg": "^8.23.1",
+    "tsx": "^4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "prisma": "^7.10.1",
+    "typescript": "^5"
+  }
+}
