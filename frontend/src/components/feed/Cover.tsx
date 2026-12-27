@@ -33,8 +33,8 @@ export function Cover({ leaves }: { leaves: Leaf[] }) {
 
   return (
     <section className="mx-auto max-w-page px-5 sm:px-6" aria-label={id ? "Mesin petik larik" : "Line picker"}>
-      <div className="folio" data-scene={scene}>
-        <div className="folio-copy">
+      <div className="home-cover" data-scene={scene}>
+        <div className="home-cover-copy">
           <div className="imprint">
             <span aria-hidden>✳</span> {id ? "Ruang sastra" : "Literary journal"}
             <i/> {String(index).padStart(2,"0")} / {String(leaves.length).padStart(2,"0")}
@@ -49,7 +49,7 @@ export function Cover({ leaves }: { leaves: Leaf[] }) {
               </h1>}
             </div>
           </div>
-          <div className="folio-links">
+          <div className="home-cover-links">
             <Link href={leaf ? path + leaf.slug : "/" + locale + "/jelajahi"}>
               {leaf ? (id ? "Baca utuh" : "Read more") : (id ? "Jelajahi karya" : "Explore writing")} <span aria-hidden>↗</span>
             </Link>

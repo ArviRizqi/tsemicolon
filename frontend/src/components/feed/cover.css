@@ -1,4 +1,4 @@
-.folio {
+.home-cover {
   --seal: #ba432a;
   --print: #203e36;
   position: relative;
@@ -13,17 +13,17 @@
   color: var(--print);
   background: linear-gradient(95deg,#f6f1e5,#eee5d1);
 }
-.folio::before {
+.home-cover::before {
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: .26;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect filter='url(%23n)' opacity='.48' width='100%25' height='100%25'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
-.folio[data-scene=morning] { --seal:#985026; background: linear-gradient(100deg,#f9f5e7,#ddebe4) }
-[data-theme=dark] .folio:not([data-scene=morning]), .folio[data-scene=night] {
+.home-cover[data-scene=morning] { --seal:#985026; background: linear-gradient(100deg,#f9f5e7,#ddebe4) }
+[data-theme=dark] .home-cover:not([data-scene=morning]), .home-cover[data-scene=night] {
   --print:#fff5de; --seal:#e27354; background:linear-gradient(110deg,#1e302f,#253f3e);
 }
-.folio[data-scene=night] { background:linear-gradient(110deg,#151f31,#273856)!important }
-.folio-copy { padding: 32px 0 32px clamp(22px,4vw,54px); z-index: 1; min-width:0 }
+.home-cover[data-scene=night] { background:linear-gradient(110deg,#151f31,#273856)!important }
+.home-cover-copy { padding: 32px 0 32px clamp(22px,4vw,54px); z-index: 1; min-width:0 }
 .imprint { display:flex; align-items:center; gap:13px; color:var(--seal); font: 600 11px/1.4 var(--font-sans); text-transform:uppercase; letter-spacing:.18em }
 .imprint span { font: 26px/1 var(--font-serif) }
 .imprint i { width:38px; height:1px; background:currentColor }
@@ -32,12 +32,12 @@
 .leaf em { font-weight:380 }
 .leaf h1[lang] { font-size:clamp(26px,3vw,36px); line-height:1.22; letter-spacing:-.024em; white-space:pre-line; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
 .leaf p { font:italic 18px/1.25 var(--font-serif); margin-top:10px; overflow-wrap:anywhere }
-.folio-links, .folio-links > *, .weather, .weather button { display:flex; align-items:center }
-.folio-links { gap:24px; flex-wrap:wrap }
-.folio-links > * { gap:9px; font-size:14px; font-weight:500; min-height:44px }
-.folio-links a { border-bottom:1px solid; font-weight:600 }
-.folio-links a span { font-size:21px }
-.folio-links button:hover { text-decoration:underline; text-underline-offset:5px }
+.home-cover-links, .home-cover-links > *, .weather, .weather button { display:flex; align-items:center }
+.home-cover-links { gap:24px; flex-wrap:wrap }
+.home-cover-links > * { gap:9px; font-size:14px; font-weight:500; min-height:44px }
+.home-cover-links a { border-bottom:1px solid; font-weight:600 }
+.home-cover-links a span { font-size:21px }
+.home-cover-links button:hover { text-decoration:underline; text-underline-offset:5px }
 .ribbon {
   position:absolute; right:3%; top:-60px; padding:80px 0 27px;
   display:flex; align-items:center; gap:11px; flex-direction:column;
@@ -53,48 +53,48 @@
 .weather button { justify-content:center; min-width:36px; height:36px; gap:5px; font-size:12px; border-radius:24px }
 .weather svg { width:17px; height:17px }
 .weather [aria-pressed=true] { padding:0 11px; background:color-mix(in srgb,var(--print) 10%,transparent) }
-.folio :focus-visible:not(.ribbon) { outline-color:currentColor }
+.home-cover :focus-visible:not(.ribbon) { outline-color:currentColor }
 @media(prefers-reduced-motion:no-preference) {
   .leaf { animation: typeset .36s ease-out }
   @keyframes typeset { from { transform:translateY(-9px); opacity:.25 } }
-  .ribbon:not(:active), .weather svg, .folio-links span { transition:transform .28s cubic-bezier(.2,.8,.3,1.4) }
+  .ribbon:not(:active), .weather svg, .home-cover-links span { transition:transform .28s cubic-bezier(.2,.8,.3,1.4) }
   .ribbon:hover:not(:active) { transform:translateY(8px) }
   .weather button:hover svg { transform:scale(1.18) }
-  .folio-links a:hover span { transform:translate(3px,-3px) }
+  .home-cover-links a:hover span { transform:translate(3px,-3px) }
 }
 @media(max-width:960px) {
-  .folio { min-height:290px }
+  .home-cover { min-height:290px }
   .leaf h1 { font-size:4.65vw }
   .ribbon { width:38px; right:2% }
 }
 @media(max-width:680px) {
-  .folio { grid-template-columns:1fr; margin:14px 0 22px }
-  .folio-copy { padding:24px 19px 38vw }
+  .home-cover { grid-template-columns:1fr; margin:14px 0 22px }
+  .home-cover-copy { padding:24px 19px 38vw }
   .imprint { font-size:9px; gap:8px }
   .leaf { min-height:125px; padding:18px 0 8px; margin-right:28px }
   .leaf h1 { font-size:clamp(24px,6.55vw,38px) }
   .leaf h1[lang] { font-size:23px }
-  .folio-links { gap:16px }
-  .folio-links > * { font-size:13px }
+  .home-cover-links { gap:16px }
+  .home-cover-links > * { font-size:13px }
   .weather { bottom:20px; right:10px; flex-direction:row }
   .ribbon { right:10px; width:32px; font-size:9px; padding-top:74px }
 }
 
-.folio::after {
+.home-cover::after {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
   background:url("/senja.svg") right bottom / min(68%, 680px) auto no-repeat;
 }
-.folio[data-scene=morning]::after { background-image:url("/senja.svg#morning") }
-.folio[data-scene=night]::after { background-image:url("/senja.svg#night") }
-[data-theme=dark] .folio:not([data-scene=morning])::after, .folio[data-scene=night]::after {
+.home-cover[data-scene=morning]::after { background-image:url("/senja.svg#morning") }
+.home-cover[data-scene=night]::after { background-image:url("/senja.svg#night") }
+[data-theme=dark] .home-cover:not([data-scene=morning])::after, .home-cover[data-scene=night]::after {
   mask-image:linear-gradient(90deg, transparent 39%, black 70%);
 }
 .weather { background:#fffaf0ed; color:#23483e; border-radius:30px; padding:3px; box-shadow:0 2px 16px #19332920 }
 .weather [aria-pressed=true] { background:#23483e; color:white }
-.folio-links a { border:none; padding:0 18px; border-radius:30px; background:var(--print); color:#fffaf0 }
-[data-theme=dark] .folio:not([data-scene=morning]) .folio-links a, .folio[data-scene=night] .folio-links a { color:#1d3834 }
+.home-cover-links a { border:none; padding:0 18px; border-radius:30px; background:var(--print); color:#fffaf0 }
+[data-theme=dark] .home-cover:not([data-scene=morning]) .home-cover-links a, .home-cover[data-scene=night] .home-cover-links a { color:#1d3834 }
 @media(max-width:680px) {
-  .folio::after { background-size:108% auto; mask-image:linear-gradient(transparent 36%,black 67%)!important }
-  .folio-links { gap:12px }
-  .folio-links a { padding:0 12px }
+  .home-cover::after { background-size:108% auto; mask-image:linear-gradient(transparent 36%,black 67%)!important }
+  .home-cover-links { gap:12px }
+  .home-cover-links a { padding:0 12px }
 }
