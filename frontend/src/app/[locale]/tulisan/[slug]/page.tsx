@@ -49,7 +49,7 @@ async function PostContent({ params }: { params: PageProps<"/[locale]/tulisan/[s
   return (
     <div className="chapter-page">
       <PostReader post={post} locale={locale} />
-      <div id="responses">
+      <div className="responses" id={"responses-post-" + post.id}>
         <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
           <Afterword post={post} locale={locale} />
         </Suspense>

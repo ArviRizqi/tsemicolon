@@ -30,7 +30,7 @@
 .chapter:has([data-quiet=true]) > :not(.reading-desk) { display:none }
 .chapter:has([data-quiet=true]) .manuscript { min-height:75vh }
 .chapter > ul a:hover,.club-tools a.folio-toggle { background:var(--forest); color:var(--paper) }
-#responses,#mulai { scroll-margin-top:32px }
+.responses,.new-topic h2 { scroll-margin-top:32px }
 .conversation,.afterword,.new-topic { margin-top:52px; border-top:3px double var(--line-strong); padding-top:28px }
 .club-tools { display:flex; gap:12px; flex-wrap:wrap; align-items:center }
 .club-tools h2 { margin-right:auto; font-size:32px; color:var(--forest); letter-spacing:-.035em }

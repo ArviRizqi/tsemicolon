@@ -77,7 +77,7 @@ export function PostReader({ post, locale }: { post: Post; locale: Locale }) {
       {post.cover?.startsWith("https://") && (
         <Image unoptimized src={post.cover} alt="" width={1200} height={800} className="mt-8 h-auto max-h-[65vh] w-full rounded-xl object-contain"/>
       )}
-      <ReadingDesk>
+      <ReadingDesk target={"responses-post-" + post.id}>
         <PostContent post={post} />
       </ReadingDesk>
 

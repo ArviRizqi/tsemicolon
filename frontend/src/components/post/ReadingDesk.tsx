@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useLocale } from "@/i18n/LocaleProvider";
 
-export function ReadingDesk({ children }: { children: ReactNode }) {
+export function ReadingDesk({ children, target }: { children: ReactNode; target: string }) {
   const desk = useRef<HTMLDivElement>(null);
   const id = useLocale() === "id";
   const [size, setSize] = useState(0);
@@ -24,7 +24,7 @@ export function ReadingDesk({ children }: { children: ReactNode }) {
         }}>
           {quiet ? (id ? "Keluar fokus" : "Exit focus") : (id ? "Fokus" : "Focus")}
         </button>
-        <a href="#responses">{id ? "Tanggapan" : "Responses"} ↓</a>
+        <a href={"#" + target}>{id ? "Tanggapan" : "Responses"} ↓</a>
       </div>
       <div className="manuscript">{children}</div>
     </div>

@@ -81,7 +81,7 @@ export function BookTopics({
         {threads.length > 1 && <button className="folio-toggle" aria-pressed={popular} onClick={() => setPopular(!popular)}>
           {locale === "id" ? "Balasan terbanyak" : "Most replies"} ↓
         </button>}
-        <a className="folio-toggle" href="#mulai">+ {copy.discussions.startTitle}</a>
+        <a className="folio-toggle" href={"#mulai-" + bookSlug}>+ {copy.discussions.startTitle}</a>
         </div>
         {threads.length === 0 ? (
           <p className="mt-6 text-muted">{copy.discussions.noTopics}</p>
@@ -113,8 +113,8 @@ export function BookTopics({
         )}
       </section>
 
-      <section aria-labelledby="mulai" className="new-topic">
-        <h2 id="mulai" className="font-serif text-[28px] font-medium">
+      <section aria-labelledby={"mulai-" + bookSlug} className="new-topic">
+        <h2 id={"mulai-" + bookSlug} className="font-serif text-[28px] font-medium">
           {copy.discussions.startTitle}
         </h2>
 

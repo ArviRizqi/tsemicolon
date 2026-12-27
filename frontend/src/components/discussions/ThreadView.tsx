@@ -54,7 +54,7 @@ export function ThreadView({
       </div>
 
       </header>
-      <ReadingDesk>
+      <ReadingDesk target={"responses-thread-" + thread.id}>
       <div lang={thread.lang} className="mt-10 font-serif text-[21px] leading-[1.75]">
         {splitBlocks(thread.body).map((paragraph, i) => (
           <p key={i} className="mb-5 last:mb-0">

@@ -46,7 +46,7 @@ async function ThreadContent({ params }: { params: Props["params"] }) {
   return (
     <div className="chapter-page">
       <ThreadView thread={thread} book={{ slug: book.slug, title: book.title }} locale={locale} />
-      <div id="responses">
+      <div className="responses" id={"responses-thread-" + thread.id}>
         <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
           <Replies targetId={`thread:${thread.id}`} />
         </Suspense>
