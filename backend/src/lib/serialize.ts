@@ -16,6 +16,7 @@ export function toPost(row: PostRow): Post {
     lang: row.lang,
     title: row.title ?? undefined,
     body: row.body,
+    cover: row.cover ?? undefined,
     excerpt: row.excerpt ?? undefined,
     sourceNote: row.sourceNote ?? undefined,
     author: {

@@ -3,6 +3,8 @@ import type { Lang, PostType, ReportReason } from "@/lib/types";
 
 /** Galat dikembalikan sebagai kode; UI yang menerjemahkannya sesuai bahasa. */
 export type ContentErrorCode =
+  | "badImage"
+  | "blobUnavailable"
   | "unauthorized"
   | "rateLimited"
   | "notFound"
@@ -19,6 +21,8 @@ export type ContentResult<T = object> =
 
 export const savePostAction = (input: {
   username: string;
+  cover?: string;
+  image?: string;
   excerpt?: string;
   type: PostType;
   lang: Lang;

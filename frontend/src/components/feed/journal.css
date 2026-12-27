@@ -123,3 +123,4 @@ body:has(.reading-card dialog[open]) { overflow:hidden }
   .print:hover img { transform:scale(1.045) }
   .print-caption { transition:opacity .2s }
 }
+.magazine .reading-card:first-child .card-copy:first-child { grid-column:1/-1; width:min(100%,740px); margin:auto }

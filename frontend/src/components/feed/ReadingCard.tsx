@@ -11,23 +11,25 @@ export function ReadingCard({ post, locale }: { post: Post; locale: Locale }) {
   const id = locale === "id";
   const name = post.title || post.author.displayName;
   const subject = [post.title, ...post.tags, post.body].join(" ").toLowerCase();
-  const art = /hujan|rain|gerimis/.test(subject) ? "rain"
+  const automatic = /hujan|rain|gerimis/.test(subject) ? "rain"
     : /stasiun|station|kereta|train/.test(subject) ? "train"
     : /quiet|room|kamar|jendela|rumah/.test(subject) ? "room"
     : post.type === "quote" ? "birds" : post.type === "prose" ? "train" : "room";
+  const art = !post.cover || post.cover === "auto" ? automatic : post.cover;
+  const custom = art.startsWith("https://");
   function peek() {
     dialog.current?.showModal();
     dialog.current?.scrollTo(0,0);
   }
   return (
     <div className="reading-card" data-genre={post.type}>
-      <button className="print" data-art={art} onClick={peek} aria-haspopup="dialog"
+      {art !== "none" && <button className="print" data-art={custom ? "custom" : art} onClick={peek} aria-haspopup="dialog"
         aria-label={(id ? "Buka karya: " : "Open work: ") + name}>
-        <span className="plate">
+        {custom ? <Image unoptimized src={art} alt="" fill className="object-cover"/> : <span className="plate">
           <Image src="/antologi.png" alt="" width={1254} height={1254} sizes="(max-width: 760px) 190vw, 1000px"/>
-        </span>
+        </span>}
         <span className="print-caption">{id ? "Buka karya" : "Read piece"} ↗</span>
-      </button>
+      </button>}
       <div className="card-copy">
       <PostCard post={post} locale={locale} />
       <button className="peek" aria-haspopup="dialog" aria-label={(id ? "Baca cepat: " : "Quick read: ") + name}

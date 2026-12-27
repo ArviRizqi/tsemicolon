@@ -129,6 +129,7 @@ model Post {
   title       String?
   body        String
   excerpt     String?
+  cover       String?
   /// Atribusi kutipan (wajib untuk type = quote; dijaga CHECK di migrasi).
   sourceNote  String?   @map("source_note")
   tags        String[]

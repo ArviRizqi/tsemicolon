@@ -34,7 +34,7 @@ app.get("/health", (c) =>
     ok: true,
     // Hanya ada/tidaknya, bukan nilainya.
     env: Object.fromEntries(
-      ["DATABASE_URL", "AUTH_SECRET", "FRONTEND_URL", "ALLOWED_ORIGINS", "REVALIDATE_SECRET"].map((k) => [k, !!process.env[k]]),
+      ["BLOB_READ_WRITE_TOKEN", "DATABASE_URL", "AUTH_SECRET", "FRONTEND_URL", "ALLOWED_ORIGINS", "REVALIDATE_SECRET"].map((k) => [k, !!process.env[k]]),
     ),
   }),
 );

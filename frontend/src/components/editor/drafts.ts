@@ -8,6 +8,7 @@ export interface Manuscript {
   tags: string;
   source: string;
   excerpt: string;
+  cover?: string;
   time: number;
 }
 export type Draft = Manuscript & { key: string; postId?: string; history: Manuscript[] };
@@ -15,6 +16,7 @@ export type Draft = Manuscript & { key: string; postId?: string; history: Manusc
 export function blank(lang: Lang, post?: Post): Draft {
   return {
     key: crypto.randomUUID(), postId: post?.id, time: Date.now(), history: [],
+    cover: post?.cover,
     type: post?.type ?? "poem", lang: post?.lang ?? lang,
     title: post?.title ?? "", body: post?.body ?? "", source: post?.sourceNote ?? "",
     tags: post?.tags.join(", ") ?? "", excerpt: post?.excerpt ?? "",

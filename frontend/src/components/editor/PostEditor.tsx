@@ -12,6 +12,7 @@ import { bodyMaxLength, maxTags, sourceMaxLength, titleMaxLength } from "@/lib/l
 import type { Lang, Post } from "@/lib/types";
 import { parseTags } from "@/lib/validation";
 import { blank, revise, type Draft, type Manuscript } from "./drafts";
+import { CoverPicker, readImage } from "./CoverPicker";
 import "./studio.css";
 
 export function PostEditor({ username }: { username: string }) {
@@ -30,6 +31,7 @@ export function PostEditor({ username }: { username: string }) {
   const [preview, setPreview] = useState(false);
   const [size, setSize] = useState(22);
   const [mono, setMono] = useState(false);
+  const [file, setFile] = useState<File>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
@@ -101,6 +103,7 @@ export function PostEditor({ username }: { username: string }) {
   }
   function open(item: Draft) {
     if (failed && !confirm(t("Tinggalkan perubahan yang belum tersimpan?", "Discard unsaved changes?"))) return;
+    setFile(undefined);
     setDraft(item);
     setPreview(false);
     setFailed(false);
@@ -130,11 +133,20 @@ export function PostEditor({ username }: { username: string }) {
     if (quote && !d.source.trim()) return setError(errors.sourceRequired);
     if (parseTags(d.tags).length > maxTags) return setError(errors.tagsTooMany(maxTags));
     if (post.excerpt && !d.body.includes(post.excerpt)) return setError(t("Pilih ulang cuplikan atau kosongkan.", "Reselect or clear the excerpt."));
+    if (d.cover === "upload" && !file) return setError(t("Pilih ulang file sampul.", "Reselect the cover file."));
     setPending(true);
-    const result = await savePostAction({username, type:d.type, lang:d.lang, body:d.body,
+    const image = d.cover === "upload" && file ? await readImage(file).catch(() => "") : undefined;
+    if (image === "") {
+      setPending(false);
+      return setError(t("File tidak dapat dibaca.", "Cannot read file."));
+    }
+    const cover = d.cover?.startsWith("https://") ? undefined : d.cover;
+    const result = await savePostAction({username, cover, image, type:d.type, lang:d.lang, body:d.body,
       title:quote ? undefined : d.title, source:quote ? d.source : undefined, tags:d.tags, excerpt:post.excerpt}, d.postId);
     if (!result.ok) {
       setPending(false);
+      if (result.code === "blobUnavailable") return setError(t("Unggahan belum tersedia. Coba lagi atau gunakan galeri.", "Uploads unavailable. Retry or use the gallery."));
+      if (result.code === "badImage") return setError(t("Gambar tidak valid. Maksimal 3 MB dan 25 megapiksel.", "Invalid image. Maximum 3 MB and 25 megapixels."));
       return setError(contentErrorText(copy,result.code));
     }
     try {
@@ -239,7 +251,7 @@ export function PostEditor({ username }: { username: string }) {
       <h3>{t("Riwayat draf aktif","Active draft history")}</h3>
       <button onClick={() => change({},true)}>＋ {t("Simpan versi","Save version")}</button>
       {d.history.map((v,i) => <div className="draft-row" key={i}>
-        <button onClick={() => {change(v,true); setPreview(false); drawer.current?.close();}}>
+        <button onClick={() => {setFile(undefined); change(v,true); setPreview(false); drawer.current?.close();}}>
           <span className="truncate">{v.title || v.body.slice(0,50) || untitled}</span>
           <small>{t("Pulihkan","Restore")} · {date(v.time)}</small>
         </button>
@@ -258,6 +270,10 @@ export function PostEditor({ username }: { username: string }) {
         {quote && <><label>{e.sourceLabel}<input value={d.source} maxLength={sourceMaxLength}
           placeholder={t("Penulis, buku, halaman, penerjemah","Author, book, page, translator")} onChange={ev => change({source:ev.target.value})}/></label>
           <button onClick={() => change({source:e.sourceOwn})}>{e.sourceOwn}</button></>}
+        <CoverPicker key={d.key} choice={d.cover ?? "auto"} file={file} select={(cover, selected) => {
+          setFile(selected);
+          change({cover});
+        }}/>
         <label>{e.tagsLabel}<input value={d.tags} placeholder={e.tagsHint} onChange={ev => change({tags:ev.target.value})}/></label>
         {!quote && <label>{t("Cuplikan beranda · opsional","Feed excerpt · optional")}
           <textarea maxLength={700} value={d.excerpt} placeholder={t("Salin bagian dari naskah, atau biarkan otomatis.","Paste a passage or leave automatic.")}

@@ -1,3 +1,5 @@
+import { choices, prepareImage, uploadCover, removeCover } from "../lib/covers";
+import { bodyLimit } from "hono/body-limit";
 import { Hono } from "hono";
 import { Prisma } from "../generated/prisma/client";
 import { db } from "../lib/db";
@@ -167,12 +169,36 @@ async function savePost(c: import("hono").Context<Env>, id?: string) {
   if (b.username !== undefined && b.username !== g.v.username) return fail(c, "unauthorized");
   const excerpt = !isQuote && typeof b.excerpt === "string" && b.excerpt.trim() ? b.excerpt : null;
   if (excerpt && (excerpt.length > 700 || !text.includes(excerpt))) return fail(c, "invalid");
-  const data = { type, lang, title: isQuote ? null : title, body: text, sourceNote: isQuote ? source : null, tags, excerpt };
+  const existing = id ? await db.post.findFirst({
+    where: { id, authorId: g.v.id, ...visible }, select: { cover: true, updatedAt: true },
+  }) : null;
+  if (id && !existing) return fail(c, "notFound");
+  let cover = existing?.cover ?? null;
+  let uploaded: string | undefined;
+  if (b.cover === "upload") {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) return fail(c, "blobUnavailable");
+    const image = await prepareImage(b.image).catch(() => null);
+    if (!image) return fail(c, "badImage");
+    try { uploaded = await uploadCover(image); }
+    catch { return fail(c, "blobUnavailable"); }
+    cover = uploaded;
+  } else if (b.cover !== undefined) {
+    if (typeof b.cover !== "string" || !choices.includes(b.cover)) return fail(c, "invalid");
+    cover = b.cover === "auto" ? null : b.cover;
+  }
+  const data = { cover, type, lang, title: isQuote ? null : title, body: text, sourceNote: isQuote ? source : null, tags, excerpt };
   if (id) {
     const [updated] = await db.post.updateManyAndReturn({
-      where: { id, authorId: g.v.id, ...visible }, data, select: { slug: true },
+      where: { id, authorId: g.v.id, updatedAt: existing?.updatedAt, ...visible }, data, select: { slug: true },
+    }).catch(async (error) => {
+      await removeCover(uploaded);
+      throw error;
     });
-    if (!updated) return fail(c, "notFound");
+    if (!updated) {
+      await removeCover(uploaded);
+      return fail(c, "notFound");
+    }
+    if (existing?.cover !== cover) await removeCover(existing?.cover);
     await revalidate("posts", "post:" + id, "user:" + g.v.username);
     return c.json({ ok: true, slug: updated.slug });
   }
@@ -188,14 +214,20 @@ async function savePost(c: import("hono").Context<Env>, id?: string) {
       return c.json({ ok: true, slug });
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") continue;
+      await removeCover(uploaded);
       console.error("createPost gagal", error);
       return fail(c, "serverError");
     }
   }
+  await removeCover(uploaded);
   return fail(c, "serverError");
 }
-userRoutes.post("/posts", (c) => savePost(c));
-userRoutes.post("/posts/:id/edit", (c) => savePost(c, c.req.param("id")));
+const postLimit = bodyLimit({
+  maxSize: 4400000,
+  onError: c => c.json({ ok: false, code: "badImage" }, 413),
+});
+userRoutes.post("/posts", postLimit, (c) => savePost(c));
+userRoutes.post("/posts/:id/edit", postLimit, (c) => savePost(c, c.req.param("id")));
 
 userRoutes.post("/comments", async (c) => {
   const g = await guard(c, "comment", 30, 60_000);

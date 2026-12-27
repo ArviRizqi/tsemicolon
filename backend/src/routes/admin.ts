@@ -1,3 +1,4 @@
+import { removeCover } from "../lib/covers";
 import { Hono } from "hono";
 import { db } from "../lib/db";
 import { rateLimit } from "../lib/rate-limit";
@@ -180,7 +181,8 @@ route("/posts/:id/hidden", async (admin, { id }, b) => {
 route("/posts/:id/delete", async (admin, { id }) => {
   const post = await db.post.findUnique({ where: { id }, select: { id: true, title: true, body: true, author: { select: { username: true } } } });
   if (!post) return { ok: false, code: "notFound" };
-  await db.post.delete({ where: { id } });
+  const deleted = await db.post.delete({ where: { id } });
+  await removeCover(deleted.cover);
   await log(admin, "post.delete", "post", id, excerpt(post.title ?? post.body));
   await revalidate("posts", `post:${id}`, `comments:${id}`, `user:${post.author.username}`);
   return { ok: true };

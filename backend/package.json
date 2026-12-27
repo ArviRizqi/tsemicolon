@@ -16,15 +16,17 @@
     "db:studio": "prisma studio",
     "admin": "node scripts/make-admin.mjs",
     "set-password": "node scripts/set-password.mjs",
-    "build:api": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/app.mjs --external:pg-native --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\""
+    "build:api": "esbuild src/vercel.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/app.mjs --external:pg-native --external:sharp --banner:js=\"import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);\""
   },
   "dependencies": {
     "@hono/node-server": "^1.19.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@vercel/blob": "^2.9.0",
     "dotenv": "^18.0.10",
     "hono": "^4.9.0",
     "pg": "^8.23.1",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15"
   },
   "devDependencies": {
