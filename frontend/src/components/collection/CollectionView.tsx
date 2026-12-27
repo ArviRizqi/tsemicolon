@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { ReadingCard } from "@/components/feed/ReadingCard";
-import "@/components/feed/journal.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { localizedHref } from "@/i18n/config";
 import { useCopy, useLocale } from "@/i18n/LocaleProvider";

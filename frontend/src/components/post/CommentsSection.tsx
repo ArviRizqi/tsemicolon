@@ -44,7 +44,8 @@ export function CommentsSection({
   const thread = variant === "thread";
   const headingId = `comments-${targetId.replace(/[^a-z0-9]/gi, "-")}`;
 
-  const all = seed;
+  const [newest, setNewest] = useState(false);
+  const all = newest ? [...seed].sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)) : seed;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,10 +76,16 @@ export function CommentsSection({
   }
 
   return (
-    <section aria-labelledby={headingId} className="mt-16">
+    <section aria-labelledby={headingId} className="conversation">
+      <div className="club-tools">
       <h2 id={headingId} className="font-serif text-[28px] font-medium">
         {thread ? copy.comments.threadTitle : copy.comments.title}
+        <span> · {seed.length}</span>
       </h2>
+      {seed.length > 1 && <button className="folio-toggle" aria-pressed={newest} onClick={() => setNewest(!newest)}>
+        {locale === "id" ? "Terbaru dahulu" : "Newest first"} ↓
+      </button>}
+      </div>
 
       {ready && !session && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-sm bg-soft px-6 py-5">

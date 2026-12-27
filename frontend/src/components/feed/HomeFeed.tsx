@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useId, useRef, useTransition, type ReactNode } from "react";
 import { ReadingCard } from "./ReadingCard";
-import "./journal.css";
 import { Pagination } from "@/components/ui/Pagination";
 import { useCopy, useLocale } from "@/i18n/LocaleProvider";
 import { filtersToQuery, type PostFilters } from "@/lib/filters";

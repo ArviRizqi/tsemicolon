@@ -42,7 +42,10 @@ export function BookTopics({
   const [errors, setErrors] = useState<Errors>({});
   const [serverError, setServerError] = useState<string | undefined>();
 
+  const [popular, setPopular] = useState(false);
   const repliesFor = (id: string) => replyCounts[id] ?? 0;
+
+  const ordered = popular ? [...threads].sort((a,b) => repliesFor(b.id) - repliesFor(a.id)) : threads;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,15 +73,21 @@ export function BookTopics({
   return (
     <>
       <section aria-labelledby="topik" className="mt-14">
+        <div className="club-tools">
         <h2 id="topik" className="font-serif text-[28px] font-medium">
           {copy.discussions.topicsTitle}
         </h2>
 
+        {threads.length > 1 && <button className="folio-toggle" aria-pressed={popular} onClick={() => setPopular(!popular)}>
+          {locale === "id" ? "Balasan terbanyak" : "Most replies"} ↓
+        </button>}
+        <a className="folio-toggle" href="#mulai">+ {copy.discussions.startTitle}</a>
+        </div>
         {threads.length === 0 ? (
           <p className="mt-6 text-muted">{copy.discussions.noTopics}</p>
         ) : (
-          <ul className="mt-4">
-            {threads.map((thread) => (
+          <ul className="topic-index">
+            {ordered.map((thread) => (
               <li key={thread.id} className="border-b border-line py-6">
                 <h3 lang={thread.lang} className="font-serif text-[24px] leading-[1.25]">
                   <Link
@@ -96,7 +105,7 @@ export function BookTopics({
                   <time dateTime={thread.createdAt}>
                     {formatDateShort(thread.createdAt, locale)}
                   </time>{" "}
-                  · {copy.discussions.replies(repliesFor(thread.id))}
+                  <span>{copy.discussions.replies(repliesFor(thread.id))} ↗</span>
                 </p>
               </li>
             ))}
@@ -104,7 +113,7 @@ export function BookTopics({
         )}
       </section>
 
-      <section aria-labelledby="mulai" className="mt-14">
+      <section aria-labelledby="mulai" className="new-topic">
         <h2 id="mulai" className="font-serif text-[28px] font-medium">
           {copy.discussions.startTitle}
         </h2>

@@ -1,3 +1,4 @@
+import { coverArt } from "@/lib/cover-art";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
@@ -10,12 +11,7 @@ export function ReadingCard({ post, locale }: { post: Post; locale: Locale }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = locale === "id";
   const name = post.title || post.author.displayName;
-  const subject = [post.title, ...post.tags, post.body].join(" ").toLowerCase();
-  const automatic = /hujan|rain|gerimis/.test(subject) ? "rain"
-    : /stasiun|station|kereta|train/.test(subject) ? "train"
-    : /quiet|room|kamar|jendela|rumah/.test(subject) ? "room"
-    : post.type === "quote" ? "birds" : post.type === "prose" ? "train" : "room";
-  const art = !post.cover || post.cover === "auto" ? automatic : post.cover;
+  const art = coverArt(post);
   const custom = art.startsWith("https://");
   function peek() {
     dialog.current?.showModal();
@@ -26,7 +22,7 @@ export function ReadingCard({ post, locale }: { post: Post; locale: Locale }) {
       {art !== "none" && <button className="print" data-art={custom ? "custom" : art} onClick={peek} aria-haspopup="dialog"
         aria-label={(id ? "Buka karya: " : "Open work: ") + name}>
         {custom ? <Image unoptimized src={art} alt="" fill className="object-cover"/> : <span className="plate">
-          <Image src="/antologi.png" alt="" width={1254} height={1254} sizes="(max-width: 760px) 190vw, 1000px"/>
+          <Image src="/antologi.webp" alt="" width={1254} height={1254} unoptimized/>
         </span>}
         <span className="print-caption">{id ? "Buka karya" : "Read piece"} ↗</span>
       </button>}

@@ -30,7 +30,7 @@ export async function generateMetadata(
 
 export default function BookPage(props: PageProps<"/[locale]/diskusi/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-reading px-6" aria-hidden="true" />}>
+    <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
       <BookContent params={props.params} />
     </Suspense>
   );
@@ -41,16 +41,15 @@ async function BookContent({ params }: { params: PageProps<"/[locale]/diskusi/[s
   const locale = await getLocale();
   const copy = getCopy(locale);
   const { slug } = await params;
-  const book = await getBook(slug);
-  if (!book) notFound();
-
-  const [threads, replyCounts] = await Promise.all([
+  const [book, threads, replyCounts] = await Promise.all([
+    getBook(slug),
     getThreadsForBook(slug),
     getReplyCounts(slug),
   ]);
+  if (!book) notFound();
 
   return (
-    <div className="mx-auto max-w-reading px-6 pb-24 pt-8">
+    <div className="club-page">
       <Link
         href={localizedHref(locale, "/diskusi")}
         className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink"
@@ -59,9 +58,10 @@ async function BookContent({ params }: { params: PageProps<"/[locale]/diskusi/[s
         {copy.discussions.allBooks}
       </Link>
 
-      <header className="mt-8 flex gap-6">
+      <header className="book-item club-head">
         <BookCover title={book.title} author={book.author} />
         <div className="min-w-0">
+          <small>{copy.discussions.topics(threads.length)} · {copy.discussions.replies(Object.values(replyCounts).reduce((sum, count) => sum + count, 0))}</small>
           <h1 className="font-serif text-[36px] font-medium leading-[1.15] tracking-tight">
             {book.title}
           </h1>

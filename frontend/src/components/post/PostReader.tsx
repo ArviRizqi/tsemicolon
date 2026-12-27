@@ -1,3 +1,5 @@
+import { coverArt } from "@/lib/cover-art";
+import { ReadingDesk } from "@/components/post/ReadingDesk";
 import Image from "next/image";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
@@ -17,10 +19,11 @@ import { ReportButton } from "./ReportButton";
  */
 export function PostReader({ post, locale }: { post: Post; locale: Locale }) {
   const copy = getCopy(locale);
+  const art = coverArt(post);
   const href = localizedHref(locale, `/tulisan/${post.slug}`);
 
   return (
-    <article>
+    <article className="chapter">
       <Link
         href={localizedHref(locale, "/")}
         className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink"
@@ -29,9 +32,10 @@ export function PostReader({ post, locale }: { post: Post; locale: Locale }) {
         {copy.reader.back}
       </Link>
 
-      <p className="mt-8 text-xs font-medium uppercase tracking-[0.08em] text-muted">
-        {copy.types[post.type]} · {copy.languages[post.lang]}
-      </p>
+      <header className="chapter-head">
+      <small>
+        {copy.types[post.type]} · {copy.languages[post.lang]} · {Math.ceil(post.body.trim().split(/\s+/).length / 200)} {locale === "id" ? "menit baca" : "min read"}
+      </small>
 
       {post.title && (
         <h1
@@ -66,12 +70,16 @@ export function PostReader({ post, locale }: { post: Post; locale: Locale }) {
         <FollowButton username={post.author.username} />
       </div>
 
+      </header>
+      {art !== "none" && !art.startsWith("https://") && (
+        <div className="chapter-print" data-scene={art} aria-hidden="true" />
+      )}
       {post.cover?.startsWith("https://") && (
         <Image unoptimized src={post.cover} alt="" width={1200} height={800} className="mt-8 h-auto max-h-[65vh] w-full rounded-xl object-contain"/>
       )}
-      <div className="mt-14">
+      <ReadingDesk>
         <PostContent post={post} />
-      </div>
+      </ReadingDesk>
 
       {post.tags.length > 0 && (
         <ul aria-label={copy.reader.tagsLabel} className="mt-14 flex flex-wrap gap-2">

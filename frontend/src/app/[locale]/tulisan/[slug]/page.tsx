@@ -33,7 +33,7 @@ export async function generateMetadata(
 
 export default function PostPage(props: PageProps<"/[locale]/tulisan/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-reading px-6" aria-hidden="true" />}>
+    <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
       <PostContent params={props.params} />
     </Suspense>
   );
@@ -42,11 +42,27 @@ export default function PostPage(props: PageProps<"/[locale]/tulisan/[slug]">) {
 async function PostContent({ params }: { params: PageProps<"/[locale]/tulisan/[slug]">["params"] }) {
   await connection();
   const locale = await getLocale();
-  const copy = getCopy(locale);
   const { slug } = await params;
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
+  return (
+    <div className="chapter-page">
+      <PostReader post={post} locale={locale} />
+      <div id="responses">
+        <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
+          <Afterword post={post} locale={locale} />
+        </Suspense>
+      </div>
+    </div>
+  );
+}
+
+async function Afterword({post, locale}: {
+  post: NonNullable<Awaited<ReturnType<typeof getPostBySlug>>>;
+  locale: Awaited<ReturnType<typeof getLocale>>;
+}) {
+  const copy = getCopy(locale);
   const [comments, authorPosts] = await Promise.all([
     getCommentsForPost(post.id),
     getPostsByAuthor(post.author.username, 8),
@@ -54,12 +70,11 @@ async function PostContent({ params }: { params: PageProps<"/[locale]/tulisan/[s
   const others = authorPosts.filter((candidate) => candidate.id !== post.id).slice(0, 3);
 
   return (
-    <div className="mx-auto max-w-reading px-6 pb-24 pt-8">
-      <PostReader post={post} locale={locale} />
+    <>
       <CommentsSection targetId={post.id} seed={comments} />
 
       {others.length > 0 && (
-        <section aria-labelledby="lainnya" className="mt-16">
+        <section aria-labelledby="lainnya" className="afterword">
           <h2
             id="lainnya"
             className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted"
@@ -81,6 +96,6 @@ async function PostContent({ params }: { params: PageProps<"/[locale]/tulisan/[s
           </ul>
         </section>
       )}
-    </div>
+    </>
   );
 }

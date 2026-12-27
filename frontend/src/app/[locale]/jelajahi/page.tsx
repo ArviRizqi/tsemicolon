@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ExplorePage(props: PageProps<"/[locale]/jelajahi">) {
   return (
-    <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-reading px-6" aria-hidden="true" />}>
+    <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
       <Results searchParams={props.searchParams} />
     </Suspense>
   );

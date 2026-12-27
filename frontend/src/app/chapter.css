@@ -1,0 +1,70 @@
+.chapter-page,.club-page {
+  width:min(100% - 36px,740px); margin:24px auto 96px; overflow-wrap:anywhere;
+}
+.club-page { max-width:940px; width:min(100% - 36px,940px) }
+.chapter-head,.club-head { margin-top:18px; padding:clamp(22px,4vw,40px); background:var(--soft); border-radius:4px 32px 4px 4px; border-bottom:3px double var(--line-strong) }
+.chapter-head small,.club-head small { font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--rust) }
+.chapter-head h1,.club-head h1 { font:500 clamp(36px,5vw,58px)/1.06 var(--font-serif); color:var(--forest); letter-spacing:-.04em; margin:16px 0 }
+.chapter-head > div { border-top:1px solid var(--line-strong); padding-top:18px }
+.chapter-print { aspect-ratio:3.6; background:url(/antologi.webp) 0 16%/201% auto; border-radius:0 0 18px 18px }
+.chapter-print[data-scene=train] { background-position:100% 78% }
+.chapter-print[data-scene=room] { background-position:0 78% }
+.chapter-print[data-scene=birds] { background-position:100% 11% }
+.reading-desk { margin:22px auto; --delta:0px }
+.reading-desk[data-size="-1"] { --delta:-3px }
+.reading-desk[data-size="1"] { --delta:3px }
+.reading-desk[data-size="2"] { --delta:6px }
+.desk-tools {
+  display:flex; align-items:center; width:fit-content; margin:auto; position:sticky; z-index:5; top:12px;
+  border-radius:30px; border:1px solid var(--line); background:var(--paper); padding:3px;
+  box-shadow:0 5px 16px #2316080d; color:var(--forest); font-size:13px;
+}
+.desk-tools > * { display:flex; align-items:center; justify-content:center; min-height:40px; min-width:40px; padding:0 clamp(6px,1vw,14px); border-radius:28px }
+.desk-tools button:disabled { opacity:.35 }
+.desk-tools :is(button:enabled,a):hover { background:var(--soft) }
+.desk-tools button[aria-pressed=true] { color:var(--paper); background:var(--forest) }
+.manuscript { max-width:640px; margin:40px auto; padding-inline:4px }
+.manuscript > div > p { font-size:calc(22px + var(--delta)); line-height:1.8 }
+.manuscript blockquote { font-size:calc(clamp(28px,4vw,38px) + var(--delta)); color:var(--forest); border-left:3px solid var(--rust); padding-left:24px }
+.manuscript::after { content:"✦   ;   ✦"; white-space:pre; display:block; color:var(--rust); text-align:center; font:italic 22px var(--font-serif); margin-top:40px }
+.chapter:has([data-quiet=true]) > :not(.reading-desk) { display:none }
+.chapter:has([data-quiet=true]) .manuscript { min-height:75vh }
+.chapter > ul a:hover,.club-tools a.folio-toggle { background:var(--forest); color:var(--paper) }
+#responses,#mulai { scroll-margin-top:32px }
+.conversation,.afterword,.new-topic { margin-top:52px; border-top:3px double var(--line-strong); padding-top:28px }
+.club-tools { display:flex; gap:12px; flex-wrap:wrap; align-items:center }
+.club-tools h2 { margin-right:auto; font-size:32px; color:var(--forest); letter-spacing:-.035em }
+.club-tools h2 span { color:var(--rust) }
+.conversation > ul > li,.topic-index li { margin-top:16px; padding:22px; border:1px solid var(--line); border-radius:4px 22px 22px 22px }
+.conversation > ul > li:nth-child(odd) { background:color-mix(in srgb,var(--sage) 45%,var(--paper)) }
+.conversation li > div { flex-wrap:wrap }
+.conversation textarea,.new-topic textarea,.new-topic input { border-radius:16px }
+.afterword a { display:flex; gap:12px; justify-content:space-between }
+.afterword a::after { content:"↗"; color:var(--rust) }
+.club-head { align-items:center; background:linear-gradient(110deg,var(--soft),var(--sage)) }
+.club-head > div:first-child { width:clamp(96px,16vw,156px); transform:rotate(-4deg); margin:8px }
+.club-head p:last-child { color:var(--ink); font-weight:400 }
+.topic-index { counter-reset:topic }
+.topic-index li { position:relative; counter-increment:topic; padding-left:80px }
+.topic-index li::before { content:counter(topic,decimal-leading-zero); position:absolute; left:22px; top:22px; color:var(--rust); font:italic 28px var(--font-serif) }
+.topic-index a::after { content:""; position:absolute; inset:0 }
+.topic-index li:is(:hover,:focus-within) { background:var(--soft); border-color:var(--fern) }
+.topic-index span { display:inline-block; color:var(--fern); margin-left:12px; font-weight:600 }
+.new-topic { padding:24px; background:var(--soft); border-radius:4px 4px 22px 22px }
+.new-topic > div { padding:0 }
+.ink-loading { width:min(90%,740px); margin:48px auto; min-height:260px; border-radius:20px; background:linear-gradient(var(--soft) 0 48%,transparent 48% 60%,var(--soft) 60% 66%,transparent 66% 74%,var(--soft) 74% 80%,transparent 80% 88%,var(--soft) 88% 94%,transparent 94%) }
+@media(prefers-reduced-motion:no-preference) {
+  .ink-loading { animation:ink-pulse 1s ease-in-out infinite alternate }
+  @keyframes ink-pulse { to { opacity:.45 } }
+  .topic-index li,.desk-tools > * { transition:background .2s,border-color .2s }
+}
+@media(max-width:580px) {
+  .club-head { display:block }
+  .club-head > div:first-child { margin:0 auto 26px }
+  .club-tools h2 { width:100% }
+  .topic-index li { padding:18px }
+  .topic-index li::before { position:static; display:block; margin-bottom:10px }
+  .club-tools .folio-toggle { font-size:12px }
+  .chapter-print { aspect-ratio:2.4 }
+  .desk-tools { font-size:12px; flex-wrap:wrap; justify-content:center }
+}

@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function DiscussionsPage() {
   return (
-    <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-page px-6" aria-hidden="true" />}>
+    <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
       <Books />
     </Suspense>
   );

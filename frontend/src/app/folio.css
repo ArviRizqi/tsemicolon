@@ -15,7 +15,7 @@
 .folio-head::after {
   content:""; position:absolute; z-index:-1; right:4%; bottom:-24%;
   width:30%; aspect-ratio:1; border-radius:50% 50% 0 0;
-  background:url('/antologi.png') var(--print-position)/202% 202%;
+  background:url('/antologi.webp') var(--print-position)/202% 202%;
   box-shadow:0 0 0 7px var(--paper),0 0 0 8px var(--line-strong);
 }
 .folio-head small { color:var(--rust); font:600 11px/1.5 var(--font-sans,sans-serif); text-transform:uppercase; letter-spacing:.18em }

@@ -1,3 +1,4 @@
+import { ReadingDesk } from "@/components/post/ReadingDesk";
 import Link from "next/link";
 import { Avatar } from "@/components/ui/Avatar";
 import { ChevronLeftIcon } from "@/components/ui/Icon";
@@ -19,7 +20,7 @@ export function ThreadView({
   const copy = getCopy(locale);
 
   return (
-    <article>
+    <article className="chapter">
       <Link
         href={localizedHref(locale, `/diskusi/${book.slug}`)}
         className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink"
@@ -28,6 +29,8 @@ export function ThreadView({
         {copy.discussions.backToBook(book.title)}
       </Link>
 
+      <header className="chapter-head">
+      <small>{locale === "id" ? "Percakapan" : "Conversation"} · {book.title}</small>
       <h1
         lang={thread.lang}
         className="mt-8 font-serif text-[36px] font-medium leading-[1.15] tracking-tight sm:text-[44px]"
@@ -50,6 +53,8 @@ export function ThreadView({
         </div>
       </div>
 
+      </header>
+      <ReadingDesk>
       <div lang={thread.lang} className="mt-10 font-serif text-[21px] leading-[1.75]">
         {splitBlocks(thread.body).map((paragraph, i) => (
           <p key={i} className="mb-5 last:mb-0">
@@ -57,6 +62,7 @@ export function ThreadView({
           </p>
         ))}
       </div>
+      </ReadingDesk>
     </article>
   );
 }

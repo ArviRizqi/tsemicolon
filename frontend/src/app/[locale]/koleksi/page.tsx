@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function CollectionPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-reading px-6 py-24" aria-hidden="true" />}>
+    <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
       <CollectionContent />
     </Suspense>
   );

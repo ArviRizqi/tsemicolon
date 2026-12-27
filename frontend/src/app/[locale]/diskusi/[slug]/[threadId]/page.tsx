@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default function ThreadPage(props: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-reading px-6" aria-hidden="true" />}>
+    <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
       <ThreadContent params={props.params} />
     </Suspense>
   );
@@ -42,12 +42,20 @@ async function ThreadContent({ params }: { params: Props["params"] }) {
   const [book, thread] = await Promise.all([getBook(slug), getThread(threadId)]);
   if (!book || !thread || thread.bookSlug !== slug) notFound();
 
-  const replies = await getCommentsForPost(`thread:${thread.id}`);
 
   return (
-    <div className="mx-auto max-w-reading px-6 pb-24 pt-8">
+    <div className="chapter-page">
       <ThreadView thread={thread} book={{ slug: book.slug, title: book.title }} locale={locale} />
-      <CommentsSection targetId={`thread:${thread.id}`} seed={replies} variant="thread" />
+      <div id="responses">
+        <Suspense fallback={<div className="ink-loading" aria-busy="true" />}>
+          <Replies targetId={`thread:${thread.id}`} />
+        </Suspense>
+      </div>
     </div>
   );
+}
+
+async function Replies({ targetId }: { targetId: string }) {
+  const replies = await getCommentsForPost(targetId);
+  return <CommentsSection targetId={targetId} seed={replies} variant="thread" />;
 }

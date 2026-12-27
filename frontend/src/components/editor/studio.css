@@ -68,7 +68,7 @@ body:has(.studio.focused), body:has(.studio dialog[open]) { overflow: hidden }
 .cover-picker > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px }
 .studio .cover-picker button { border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; padding:6px; font-size:12px }
 .studio .cover-picker button[aria-pressed=true] { border-color:var(--accent) }
-.cover-picker [data-option] { display:grid; place-items:center; width:100%; aspect-ratio:2; border-radius:7px; background:url(/antologi.png) 0 16% / 201% auto; font-size:24px }
+.cover-picker [data-option] { display:grid; place-items:center; width:100%; aspect-ratio:2; border-radius:7px; background:url(/antologi.webp) 0 16% / 201% auto; font-size:24px }
 .cover-picker [data-option=birds] { background-position:100% 5% }
 .cover-picker [data-option=room] { background-position:0 89% }
 .cover-picker [data-option=train] { background-position:100% 91% }
