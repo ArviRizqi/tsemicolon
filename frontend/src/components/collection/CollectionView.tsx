@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PostCard } from "@/components/post/PostCard";
+import { ReadingCard } from "@/components/feed/ReadingCard";
+import "@/components/feed/journal.css";
 import { ButtonLink } from "@/components/ui/Button";
 import { localizedHref } from "@/i18n/config";
 import { useCopy, useLocale } from "@/i18n/LocaleProvider";
@@ -22,6 +23,7 @@ export function CollectionView({
   savedPosts: Post[];
   minePosts: Post[];
 }) {
+  const [compact, setCompact] = useState(false);
   const copy = useCopy();
   const locale = useLocale();
   const ready = useViewerReady();
@@ -40,16 +42,19 @@ export function CollectionView({
   const visible = tab === "saved" ? savedPosts : minePosts;
 
   return (
-    <div className="mx-auto max-w-reading px-6 pb-24 pt-12">
+    <div className="folio collection">
+      <header className="folio-head">
+        <small>03 / {locale === "id" ? "Rak pribadi" : "Private shelf"}</small>
       <h1 className="font-serif text-[40px] font-medium leading-tight tracking-tight">
         {copy.collection.title}
       </h1>
       <p className="mt-3 text-[17px] leading-relaxed text-muted">{copy.collection.intro}</p>
+      </header>
 
       <div
         role="group"
         aria-label={copy.collection.tabsLabel}
-        className="mt-10 flex gap-7 border-b border-line"
+        className="folio-bar"
       >
         {tabs.map((item) => (
           <button
@@ -63,9 +68,12 @@ export function CollectionView({
                 : "border-transparent text-muted hover:text-ink"
             }`}
           >
-            {item.label}
+            {item.label} · {item.value === "saved" ? savedPosts.length : minePosts.length}
           </button>
         ))}
+        <button className="folio-toggle" type="button" onClick={() => setCompact(!compact)}>
+          {compact ? (locale === "id" ? "▧ Galeri" : "▧ Gallery") : (locale === "id" ? "☷ Daftar" : "☷ List")}
+        </button>
       </div>
 
       {visible.length === 0 ? (
@@ -73,6 +81,7 @@ export function CollectionView({
           <p className="max-w-[480px] text-muted">
             {tab === "saved" ? copy.collection.emptySaved : copy.collection.emptyMine}
           </p>
+          {tab === "saved" && <ButtonLink className="mt-6" href={localizedHref(locale, "/jelajahi")}>{copy.explore.title} →</ButtonLink>}
           {tab === "mine" && (
             <ButtonLink href={localizedHref(locale, "/tulis")} variant="outline" className="mt-6">
               {copy.collection.writeCta}
@@ -80,7 +89,11 @@ export function CollectionView({
           )}
         </div>
       ) : (
-        visible.map((post) => <PostCard key={post.id} post={post} locale={locale} />)
+        <div className={compact ? "folio-list" : "magazine"}>
+              <div className="issue">
+                {visible.map((post) => <ReadingCard key={post.id} post={post} locale={locale} />)}
+              </div>
+            </div>
       )}
     </div>
   );

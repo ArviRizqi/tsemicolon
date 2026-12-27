@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { PostCard } from "@/components/post/PostCard";
+import { ReadingCard } from "@/components/feed/ReadingCard";
+import "@/components/feed/journal.css";
 import { Pagination } from "@/components/ui/Pagination";
 import { useCopy, useLocale } from "@/i18n/LocaleProvider";
 import { filtersToQuery, type PostFilters, type Sort } from "@/lib/filters";
@@ -30,6 +31,7 @@ export function ExploreView({
   popularTags: string[];
   filters: PostFilters;
 }) {
+  const [compact, setCompact] = useState(false);
   const copy = useCopy();
   const locale = useLocale();
   const router = useRouter();
@@ -70,11 +72,14 @@ export function ExploreView({
   const selectClass = "min-h-11 rounded-lg border border-line-strong bg-paper px-3 text-sm text-ink";
 
   return (
-    <div className="mx-auto max-w-reading px-6 pb-24 pt-12">
+    <div className="folio explore">
+      <header className="folio-head">
+        <small>01 / {locale === "id" ? "Atlas tulisan" : "Literary atlas"}</small>
       <h1 className="font-serif text-[40px] font-medium leading-tight tracking-tight">
         {copy.explore.title}
       </h1>
       <p className="mt-3 text-[17px] leading-relaxed text-muted">{copy.explore.intro}</p>
+      </header>
 
       <form role="search" onSubmit={(event) => { event.preventDefault(); clearTimeout(timer.current); go({ q }); }} className="mt-8">
         <label htmlFor={`${ids}-q`} className="mb-2 block text-sm font-medium">
@@ -133,7 +138,7 @@ export function ExploreView({
       </form>
 
       {popularTags.length > 0 && (
-        <section aria-labelledby={`${ids}-tags`} className="mt-8">
+        <section aria-labelledby={`${ids}-tags`} className="folio-tags">
           <h2 id={`${ids}-tags`} className="text-sm font-medium">
             {copy.explore.tagsTitle}
           </h2>
@@ -167,9 +172,15 @@ export function ExploreView({
         </p>
       )}
 
-      <p ref={resultsRef} role="status" className="mt-10 scroll-mt-4 text-sm text-muted">
+      <div className="folio-bar">
+      <p ref={resultsRef} role="status" className="scroll-mt-4 text-sm text-muted">
         {copy.explore.results(total)}
       </p>
+      {filtered && <button onClick={clearAll}>{copy.explore.clearAll} ×</button>}
+      <button className="folio-toggle" type="button" onClick={() => setCompact(!compact)}>
+          {compact ? (locale === "id" ? "▧ Galeri" : "▧ Gallery") : (locale === "id" ? "☷ Daftar" : "☷ List")}
+        </button>
+      </div>
 
       <div aria-busy={pending} className={pending ? "opacity-60 transition-opacity" : "transition-opacity"}>
         {posts.length === 0 ? (
@@ -183,9 +194,11 @@ export function ExploreView({
           </div>
         ) : (
           <>
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} locale={locale} />
-            ))}
+            <div className={compact ? "folio-list" : "magazine"}>
+              <div className="issue">
+                {posts.map((post) => <ReadingCard key={post.id} post={post} locale={locale} />)}
+              </div>
+            </div>
             <Pagination page={page} totalPages={pageCount} onChange={(next) => go({ page: next })} />
           </>
         )}

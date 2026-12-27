@@ -30,7 +30,7 @@ async function Overview() {
   ];
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <ul className="desk-stats grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, n, href]) => (
           <li key={label} className="rounded-lg border border-ink/30 p-4">
             <p className="text-3xl font-semibold tabular-nums">{n}</p>
@@ -41,7 +41,7 @@ async function Overview() {
         ))}
       </ul>
 
-      <h2 className="mb-3 mt-10 text-lg font-semibold">Tindakan terakhir</h2>
+      <details open className="desk-log"><summary>Tindakan terakhir ({o.logs.length})</summary>
       {o.logs.length === 0 ? (
         <p className="text-sm">Belum ada tindakan admin.</p>
       ) : (
@@ -55,6 +55,7 @@ async function Overview() {
           ))}
         </ul>
       )}
+      </details>
     </>
   );
 }
