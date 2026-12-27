@@ -54,10 +54,10 @@ DATABASE_URL="<Neon direct>" node scripts/make-admin.mjs email@anda.com
 ## Sampul karya — Vercel Blob
 
 1. Di dashboard Vercel, pilih proyek **backend**, buka **Storage**, lalu hubungkan atau buat **Blob store** dengan akses **Public**. Gambar yang diterbitkan bisa dibuka siapa pun melalui URL.
-2. Pastikan variabel **BLOB_READ_WRITE_TOKEN** tersedia pada environment backend yang dituju. Jangan gunakan awalan NEXT_PUBLIC atau menyimpan token di Git. Gunakan store terpisah untuk pengujian jika tersedia.
-3. Untuk pengembangan lokal, isi variabel tersebut di backend/.env dan mulai ulang backend. Endpoint /health hanya menampilkan status konfigurasi, bukan nilai token.
+2. Gunakan OIDC bawaan Vercel dengan **BLOB_STORE_ID** pada backend. **BLOB_READ_WRITE_TOKEN** hanya alternatif jika OIDC tidak tersedia. Jangan gunakan awalan NEXT_PUBLIC atau menyimpan token di Git. Gunakan store terpisah untuk pengujian jika tersedia.
+3. Untuk pengembangan lokal, jalankan vercel env pull ke berkas terpisah dan salin BLOB_STORE_ID serta VERCEL_OIDC_TOKEN ke backend/.env.local tanpa menimpa konfigurasi database. Mulai ulang backend. Endpoint /health hanya menampilkan status konfigurasi, bukan nilai token.
 4. Deploy backend terlebih dahulu (build menerapkan migrasi post_cover), lalu frontend. Uji melalui Tulis → Tinjau → Unggah gambar sendiri → Terbitkan. Periksa sampul di beranda dan halaman karya.
 
-Sampul unggahan dikirim bersama naskah saat diterbitkan, bukan saat menyimpan draf. JPG, PNG, atau WebP statis maksimal 3 MiB dan 25 megapiksel; backend menghapus metadata, memperkecil sisi terpanjang hingga 1600 piksel, dan menyimpan WebP. Database hanya menyimpan URL Blob atau pilihan galeri. Tanpa token, pilihan otomatis, galeri, dan tanpa gambar tetap berfungsi.
+Sampul unggahan dikirim bersama naskah saat diterbitkan, bukan saat menyimpan draf. JPG, PNG, atau WebP statis maksimal 3 MiB dan 25 megapiksel; backend menghapus metadata, memperkecil sisi terpanjang hingga 1600 piksel, dan menyimpan WebP. Database hanya menyimpan URL Blob atau pilihan galeri. Tanpa kredensial Blob, pilihan otomatis, galeri, dan tanpa gambar tetap berfungsi.
 
 Penggantian sampul dan penghapusan permanen karya memicu upaya penghapusan Blob lama. Menyembunyikan karya tidak mencabut akses melalui URL publik. Ilustrasi bawaan tetap disajikan dari frontend/public.

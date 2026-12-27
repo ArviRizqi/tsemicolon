@@ -176,7 +176,7 @@ async function savePost(c: import("hono").Context<Env>, id?: string) {
   let cover = existing?.cover ?? null;
   let uploaded: string | undefined;
   if (b.cover === "upload") {
-    if (!process.env.BLOB_READ_WRITE_TOKEN) return fail(c, "blobUnavailable");
+    if (!process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN) return fail(c, "blobUnavailable");
     const image = await prepareImage(b.image).catch(() => null);
     if (!image) return fail(c, "badImage");
     try { uploaded = await uploadCover(image); }
