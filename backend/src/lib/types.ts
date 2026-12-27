@@ -17,6 +17,7 @@ export interface Author {
 }
 
 export interface Post {
+  excerpt?: string;
   id: string;
   /** Dipakai di URL: /tulisan/[slug] */
   slug: string;

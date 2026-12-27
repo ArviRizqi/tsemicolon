@@ -35,7 +35,7 @@ export function PostReader({ post, locale }: { post: Post; locale: Locale }) {
       {post.title && (
         <h1
           lang={post.lang}
-          className="mt-4 font-serif text-[38px] font-medium leading-[1.12] tracking-tight sm:text-[52px]"
+          className="mt-4 wrap-anywhere font-serif text-[38px] font-medium leading-[1.12] tracking-tight sm:text-[52px]"
         >
           {post.title}
         </h1>

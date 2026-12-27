@@ -18,11 +18,11 @@ export function HomeSidebar({
   return (
     <aside
       aria-label={copy.sidebar.label}
-      className="min-w-0 max-w-[320px] flex-[1_1_280px] pt-10"
+      className="min-w-0 max-w-[320px] flex-[1_1_280px] pt-8"
     >
-      <section className="rounded-sm border border-ink p-6">
+      <section className="prompt-card">
         <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-          {copy.sidebar.promptTitle}
+          <span aria-hidden="true">✳ </span>{copy.sidebar.promptTitle}
         </h2>
         <p className="mb-5 mt-4 font-serif text-[22px] leading-[1.4]">
           {prompt.text}
@@ -32,7 +32,7 @@ export function HomeSidebar({
         </ButtonLink>
       </section>
 
-      <section className="mt-12">
+      <section className="mt-8">
         <div className="flex items-baseline justify-between border-b border-line pb-3">
           <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
             {copy.sidebar.discussionsTitle}
@@ -45,8 +45,9 @@ export function HomeSidebar({
           </Link>
         </div>
         <ul>
-          {books.map((book) => (
-            <li key={book.id} className="border-b border-line py-4">
+          {books.map((book, index) => (
+            <li key={book.id} className="book-row border-b border-line py-4">
+              <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <Link
                 href={localizedHref(locale, `/diskusi/${book.slug}`)}
                 className="font-serif text-[19px] leading-[1.3] hover:underline"

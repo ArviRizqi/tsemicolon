@@ -17,14 +17,16 @@ export type ContentResult<T = object> =
   | ({ ok: true } & T)
   | { ok: false; code: ContentErrorCode };
 
-export const createPostAction = (input: {
+export const savePostAction = (input: {
+  username: string;
+  excerpt?: string;
   type: PostType;
   lang: Lang;
   title?: string;
   body: string;
   source?: string;
   tags?: string;
-}) => clientCall<{ ok: true; slug: string }>("POST", "/posts", input) as Promise<ContentResult<{ slug: string }>>;
+}, id?: string) => clientCall<{ ok: true; slug: string }>("POST", id ? `/posts/${encodeURIComponent(id)}/edit` : "/posts", input) as Promise<ContentResult<{ slug: string }>>;
 
 /** `targetId`: id tulisan, atau "thread:<id topik>". */
 export const addCommentAction = (input: { targetId: string; body: string }) =>

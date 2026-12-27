@@ -33,5 +33,5 @@ async function WriteContent() {
       />
     );
   }
-  return <PostEditor />;
+  return <PostEditor key={user.username} username={user.username} />;
 }

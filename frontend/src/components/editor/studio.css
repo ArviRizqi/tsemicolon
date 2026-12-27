@@ -1,0 +1,65 @@
+.studio {
+  --accent: light-dark(#86442f, #efad91);
+  --tint: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  max-width: 1040px;
+  margin: auto;
+  padding: 24px clamp(16px,4vw,48px) 72px;
+  font-size: 14px;
+}
+.studio.focused {
+  position: fixed; inset: 0; z-index: 100;
+  overflow: auto; max-width: none; background: var(--paper);
+}
+body:has(.studio.focused), body:has(.studio dialog[open]) { overflow: hidden }
+.studio-bar, .studio-meta, .tools, .genres, .draft-row {
+  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+}
+.studio button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; padding: 0 13px; border-radius: 24px;
+  font-weight: 500; transition: background-color .18s;
+}
+.studio button:hover, .studio button[aria-pressed=true] { background: var(--tint); color: var(--accent) }
+.studio button.primary { background: var(--ink); color: var(--paper); padding-inline: 19px }
+.studio button.primary:hover { background: var(--accent) }
+.studio .manuscript { max-width: 680px; margin: clamp(32px,7vh,80px) auto 0 }
+.studio-meta { justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 30px }
+.genres { padding: 4px; background: var(--soft); border-radius: 28px }
+.genres button { min-height: 34px; font-size: 13px }
+.genres button[aria-pressed=true] { background: var(--paper); box-shadow: 0 1px 5px #0001 }
+.studio .headline, .studio .sheet {
+  display: block; width: 100%; background: transparent; font-family: var(--font-serif);
+  caret-color: var(--accent); outline: none;
+}
+.studio .headline { font-size: clamp(36px,5vw,50px); line-height: 1.25; letter-spacing: -.035em }
+.studio .headline::placeholder, .studio .sheet::placeholder { color: color-mix(in srgb,var(--muted) 78%,var(--paper)) }
+.tools { color: var(--muted); border-block: 1px solid var(--line); padding: 5px 0; margin: 18px 0 28px }
+.tools button { min-width: 36px; padding: 0 8px }
+.tools i { font: italic 22px var(--font-serif) }
+.studio .sheet { min-height: 38vh; line-height: 1.8; field-sizing: content; resize: vertical; tab-size: 4 }
+.focused .sheet { margin-top: 28px; min-height: 65vh }
+.stats { border-top: 1px solid var(--line); padding-top: 16px; margin: 20px 0 8px }
+.studio dialog {
+  width: min(560px,94vw); max-height: 88dvh; margin: auto;
+  background: var(--paper); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 22px; padding: clamp(18px,4vw,32px); overflow-wrap: anywhere;
+}
+.studio dialog::backdrop { background: #17120f55; backdrop-filter: blur(5px) }
+.studio dialog h2, .studio dialog h3 { font: 500 30px/1.25 var(--font-serif) }
+.studio dialog h3 { font-size: 23px; margin: 18px 0 10px }
+.studio dialog .studio-bar + p, .studio [role=alert] { margin: 16px 0; color: var(--accent); font-size: 13px; line-height: 1.6 }
+.studio dialog label { display: block; margin-top: 16px }
+.studio dialog :is(input,select,textarea) {
+  display: block; width: 100%; margin-top: 6px; padding: 11px;
+  background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; font-size: 16px;
+}
+.draft-row { border-bottom: 1px solid var(--line); padding: 8px 0 }
+.draft-row button:first-child { flex: 1; min-width: 0; flex-direction: column; align-items: stretch; text-align: left; border-radius: 10px; padding: 10px }
+.draft-row small { color: var(--muted) }
+@media(max-width:520px) {
+  .studio-bar button, .studio-bar button.primary { padding: 0 8px; font-size: 12px }
+  .studio-bar svg { display: none }
+  .tools { gap: 0 }
+  .tools button { min-width: 32px; padding: 0 6px }
+  .studio-meta { gap: 10px }
+}

@@ -128,6 +128,7 @@ model Post {
   /// Kutipan tidak punya judul.
   title       String?
   body        String
+  excerpt     String?
   /// Atribusi kutipan (wajib untuk type = quote; dijaga CHECK di migrasi).
   sourceNote  String?   @map("source_note")
   tags        String[]

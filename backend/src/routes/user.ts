@@ -147,7 +147,7 @@ async function guard(c: import("hono").Context<Env>, key: string, limit: number,
 const fail = (c: import("hono").Context, code: string) =>
   c.json({ ok: false, code }, ((STATUS as Record<string, number>)[code] ?? 400) as 400) as Response;
 
-userRoutes.post("/posts", async (c) => {
+async function savePost(c: import("hono").Context<Env>, id?: string) {
   const g = await guard(c, "post", 20, 60 * 60_000);
   if ("err" in g) return g.err;
   const b = await body(c);
@@ -155,21 +155,34 @@ userRoutes.post("/posts", async (c) => {
   const lang = b.lang as Lang;
   if (!types.includes(type) || !langs.includes(lang)) return fail(c, "invalid");
   const isQuote = type === "quote";
-  const title = clean(b.title), text = clean(b.body), source = clean(b.source);
+  const title = clean(b.title), text = String(b.body ?? "").replace(/\u0000/g, "").replace(/\r\n?/g, "\n"), source = clean(b.source);
   const tags = parseTags(String(b.tags ?? "")).map((t) => t.slice(0, 24));
 
   if (!isQuote && (!title || title.length > titleMaxLength)) return fail(c, "titleRequired");
-  if (text.length < (isQuote ? 3 : 10)) return fail(c, "bodyRequired");
+  if (text.trim().length < (isQuote ? 3 : 10)) return fail(c, "bodyRequired");
   if (text.length > bodyMaxLength[type]) return fail(c, "bodyTooLong");
   if (isQuote && (!source || source.length > sourceMaxLength)) return fail(c, "sourceRequired");
   if (tags.length > maxTags) return fail(c, "tooManyTags");
+
+  if (b.username !== undefined && b.username !== g.v.username) return fail(c, "unauthorized");
+  const excerpt = !isQuote && typeof b.excerpt === "string" && b.excerpt.trim() ? b.excerpt : null;
+  if (excerpt && (excerpt.length > 700 || !text.includes(excerpt))) return fail(c, "invalid");
+  const data = { type, lang, title: isQuote ? null : title, body: text, sourceNote: isQuote ? source : null, tags, excerpt };
+  if (id) {
+    const [updated] = await db.post.updateManyAndReturn({
+      where: { id, authorId: g.v.id, ...visible }, data, select: { slug: true },
+    });
+    if (!updated) return fail(c, "notFound");
+    await revalidate("posts", "post:" + id, "user:" + g.v.username);
+    return c.json({ ok: true, slug: updated.slug });
+  }
 
   const base = slugify(isQuote ? text : title);
   for (let attempt = 0; attempt < 4; attempt++) {
     const slug = `${base}-${Math.random().toString(36).slice(2, 8)}`;
     try {
       await db.post.create({
-        data: { slug, type, lang, title: isQuote ? null : title, body: text, sourceNote: isQuote ? source : null, tags, authorId: g.v.id },
+        data: { slug, ...data, authorId: g.v.id },
       });
       await revalidate("posts", `user:${g.v.username}`);
       return c.json({ ok: true, slug });
@@ -180,7 +193,9 @@ userRoutes.post("/posts", async (c) => {
     }
   }
   return fail(c, "serverError");
-});
+}
+userRoutes.post("/posts", (c) => savePost(c));
+userRoutes.post("/posts/:id/edit", (c) => savePost(c, c.req.param("id")));
 
 userRoutes.post("/comments", async (c) => {
   const g = await guard(c, "comment", 30, 60_000);

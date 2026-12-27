@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+
 
 import { usePathname, useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
@@ -22,7 +24,12 @@ export function FollowButton({ username }: { username: string }) {
   const [following, setFollowing] = useOptimistic(follows.includes(username));
 
   // Tidak perlu mengikuti diri sendiri.
-  if (ready && session?.username === username) return null;
+  if (ready && session?.username === username) {
+    if (!pathname.includes("/tulisan/")) return null;
+    return <Link className="rounded-full border border-line px-4 py-2 text-sm" href={localizedHref(locale, "/tulis") + "?edit=" + pathname.split("/").pop()}>
+      {locale === "id" ? "Sunting" : "Edit"}
+    </Link>;
+  }
 
 
   function onClick() {

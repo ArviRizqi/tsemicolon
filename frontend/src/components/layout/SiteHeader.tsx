@@ -14,13 +14,13 @@ export async function SiteHeader() {
   const copy = getCopy(locale);
 
   return (
-    <header className="border-b border-line">
+    <header className="masthead border-b border-line">
       <div className="mx-auto flex min-h-[72px] max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6">
         <Link
           href={localizedHref(locale, "/")}
-          className="font-serif text-[26px] font-medium tracking-tight"
+          className="wordmark font-serif text-[28px] font-semibold tracking-tight"
         >
-          {copy.siteName}
+          <span aria-hidden>;</span>{copy.siteName}
         </Link>
 
         {/* usePathname perlu Suspense; fallback menampilkan menu tanpa penanda aktif. */}

@@ -1,8 +1,8 @@
+import { Cover } from "@/components/feed/Cover";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HomeFeed } from "@/components/feed/HomeFeed";
 import { HomeSidebar } from "@/components/feed/HomeSidebar";
-import { getCopy } from "@/i18n/get-copy";
 import { languageAlternates } from "@/i18n/metadata";
 import { getLocale } from "@/i18n/server";
 import { getBookSummaries, getWeeklyPrompt, queryPosts } from "@/lib/data";
@@ -15,22 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage(props: PageProps<"/[locale]">) {
-  const locale = await getLocale();
-  const copy = getCopy(locale);
-
   return (
     <>
-      <section className="mx-auto max-w-page px-6 pb-10 pt-12 sm:pt-[72px]">
-        <h1 className="max-w-[760px] font-serif text-[40px] font-normal leading-[1.1] tracking-[-0.02em] sm:text-[56px]">
-          {copy.tagline}
-        </h1>
-        <p className="mt-6 max-w-[560px] text-[17px] leading-relaxed text-muted">
-          {copy.heroText}
-        </p>
-      </section>
 
       {/* Bagian di bawah memakai database dan searchParams, jadi dirender saat diminta. */}
-      <Suspense fallback={<div className="mx-auto min-h-[60vh] max-w-page px-6" aria-hidden="true" />}>
+      <Suspense fallback={<Cover leaves={[]} />}>
         <Feed searchParams={props.searchParams} />
       </Suspense>
     </>
@@ -56,6 +45,14 @@ async function Feed({
   ]);
 
   return (
+    <>
+    <Cover key={result.posts.map(post => post.id).join(":")} leaves={result.posts.map(post => ({
+      slug: post.slug,
+      lang: post.lang,
+      by: post.type === "quote" && post.sourceNote && !["Karya sendiri", "Original work"].includes(post.sourceNote)
+        ? post.sourceNote : post.author.displayName,
+      line: (post.excerpt || post.body).trim().slice(0, 320),
+    }))} />
     <HomeFeed
       posts={result.posts}
       total={result.total}
@@ -64,5 +61,6 @@ async function Feed({
       filters={{ type: filters.type, lang: filters.lang }}
       aside={<HomeSidebar prompt={prompt} books={books} locale={locale} />}
     />
+    </>
   );
 }

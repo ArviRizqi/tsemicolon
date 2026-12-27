@@ -1,8 +1,9 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useTransition, type ReactNode } from "react";
-import { PostCard } from "@/components/post/PostCard";
+import { useEffect, useState, useId, useRef, useTransition, type ReactNode } from "react";
+import { ReadingCard } from "./ReadingCard";
+import "./journal.css";
 import { Pagination } from "@/components/ui/Pagination";
 import { useCopy, useLocale } from "@/i18n/LocaleProvider";
 import { filtersToQuery, type PostFilters } from "@/lib/filters";
@@ -31,6 +32,7 @@ export function HomeFeed({
   filters: Pick<PostFilters, "type" | "lang">;
   aside: ReactNode;
 }) {
+  const [magazine, setMagazine] = useState(true);
   const copy = useCopy();
   const locale = useLocale();
   const router = useRouter();
@@ -64,9 +66,13 @@ export function HomeFeed({
   ];
 
   return (
-    <div className="mx-auto max-w-page px-6 pb-20">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line">
-        <div role="group" aria-label={copy.feed.typeGroupLabel} className="flex flex-wrap gap-x-7">
+    <div className="journal mx-auto max-w-page px-6 pb-20">
+      <div className="issue-heading">
+        <h2>{locale === "id" ? "Lembar terbaru" : "Latest pages"}</h2>
+        <span aria-hidden="true">✳</span>
+      </div>
+      <div className="feed-controls flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line">
+        <div role="group" aria-label={copy.feed.typeGroupLabel} className="flex flex-wrap gap-x-1">
           {typeTabs.map((tab) => {
             const active = filters.type === tab.value;
             return (
@@ -88,12 +94,12 @@ export function HomeFeed({
         </div>
 
         <div className="flex items-center gap-3 text-sm text-muted">
-          <label htmlFor={languageSelectId}>{copy.feed.languageLabel}</label>
+          <label className="sr-only" htmlFor={languageSelectId}>{copy.feed.languageLabel}</label>
           <select
             id={languageSelectId}
             value={filters.lang}
             onChange={(event) => go({ lang: event.target.value as LangFilter })}
-            className="min-h-11 rounded-lg border border-line-strong bg-paper px-3 text-sm text-ink"
+            className="min-h-10 rounded-full border border-line bg-paper px-3 text-sm text-ink"
           >
             {languageOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -101,10 +107,20 @@ export function HomeFeed({
               </option>
             ))}
           </select>
+          <div className="layout-picker" role="group" aria-label={locale === "id" ? "Tata letak" : "Layout"}>
+            {[true,false].map(grid => {
+              const label = grid ? (locale === "id" ? "Majalah" : "Magazine") : (locale === "id" ? "Satu kolom" : "Single column");
+              return <button key={label} title={label} aria-label={label} aria-pressed={magazine === grid} onClick={() => setMagazine(grid)}>
+                <svg aria-hidden width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d={grid ? "M2 2h6v8H2zM12 2h6v5h-6zM2 14h6v4H2zM12 11h6v7h-6z" : "M2 3h16v5H2zM2 12h16v5H2z"}/>
+                </svg>
+              </button>;
+            })}
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-start gap-x-[72px]">
+      <div className={magazine ? "magazine" : "stream"}>
         <section
           ref={listRef}
           aria-busy={pending}
@@ -118,7 +134,7 @@ export function HomeFeed({
           {posts.length === 0 ? (
             <p className="py-16 text-muted">{copy.feed.empty}</p>
           ) : (
-            posts.map((post) => <PostCard key={post.id} post={post} locale={locale} />)
+            <div className="issue">{posts.map(post => <ReadingCard key={post.id} post={post} locale={locale} />)}</div>
           )}
           <Pagination page={page} totalPages={pageCount} onChange={(next) => go({ page: next })} />
         </section>

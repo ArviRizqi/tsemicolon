@@ -4,7 +4,7 @@
 @import "@fontsource-variable/newsreader/wght-italic.css";
 
 /*
- * Token desain Tsemicolon: monokrom minimalis, terang dan gelap.
+ * Token desain Tsemicolon: kertas hangat, terang dan gelap.
  *
  * Nilai warna ada di :root (terang) dan [data-theme="dark"] (gelap).
  * Komponen cukup memakai utilitas: bg-paper, text-ink, text-muted,
@@ -17,21 +17,21 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --ink: #0a0a0a;
-  --paper: #ffffff;
-  --muted: #6b6b6b; /* kontras 5.3:1 di atas putih */
-  --line: #e4e4e4;
-  --line-strong: #cfcfcf;
-  --soft: #f6f6f6;
+  --ink: #26231f;
+  --paper: #fbfaf6;
+  --muted: #706960;
+  --line: #e6e1d8;
+  --line-strong: #ccc6bb;
+  --soft: #f2efe8;
 }
 
 [data-theme="dark"] {
   --ink: #f2f2f2;
-  --paper: #0a0a0a;
-  --muted: #a3a3a3; /* kontras 7.8:1 di atas paper gelap */
-  --line: #262626;
+  --paper: #181715;
+  --muted: #a3a3a3;
+  --line: #35312c;
   --line-strong: #3a3a3a;
-  --soft: #161616;
+  --soft: #23211e;
 }
 
 @theme inline {
@@ -87,4 +87,72 @@
     background: var(--color-ink);
     color: var(--color-paper);
   }
+}
+
+/* Editorial cover and reading index */
+:root {
+  --forest: #264e44;
+  --fern: #386456;
+  --sage: #e7eee6;
+  --rust: #98492d;
+}
+[data-theme="dark"] {
+  --forest: #bad9c9;
+  --fern: #aac9b8;
+  --sage: #23312c;
+  --rust: #eea182;
+}
+.wordmark { display: inline-flex; align-items: center; gap: 10px; padding-top: 4px }
+.wordmark span {
+  display: grid; place-items: center; width: 33px; height: 36px;
+  border-radius: 17px 17px 5px 5px; background: var(--forest); color: var(--paper);
+  font: italic 600 34px/1 var(--font-serif); margin-top: -5px;
+}
+.masthead nav a[aria-current] { color: var(--fern); border-color: var(--fern) }
+.masthead a.bg-ink, .studio .studio-bar button.primary { background: var(--forest) }
+.journal > .feed-controls { padding-bottom: 15px }
+.journal [role=group] button {
+  min-height: 40px; padding: 0 18px; border: none; border-radius: 999px; font-size: 14px;
+  transition: background .18s, color .18s;
+}
+.journal [role=group] button:hover { background: var(--soft) }
+.journal [role=group] button[aria-pressed=true] { background: var(--forest); color: var(--paper) }
+.journal-entry header > div > span { color: var(--forest); background: var(--sage); font-family: var(--font-serif); font-size: 15px }
+.journal-entry:nth-of-type(even) header > div > span { background: color-mix(in srgb,var(--rust) 12%,var(--paper)); color: var(--rust) }
+.journal-entry h2 { font-size: clamp(29px,3vw,36px); letter-spacing: -.035em }
+.journal-entry h2 a:hover { color: var(--fern); text-decoration-thickness: 1px; text-underline-offset: 5px }
+.genre-label { color: var(--fern); font-size: 11px; letter-spacing: .12em }
+.prompt-card { background: var(--sage); color: var(--forest); border-radius: 18px; padding: 24px }
+.prompt-card h2 { display:flex; align-items:center; gap:10px; color: var(--fern); letter-spacing: .1em }
+.prompt-card h2 span { font: 24px/1 var(--font-serif) }
+.prompt-card p { font-size: 24px; line-height: 1.32; letter-spacing: -.02em }
+.prompt-card a { color: var(--forest); background: transparent; padding: 0; min-height: 36px; border: none; gap: 12px }
+.prompt-card a::after { content: "↗"; font-size: 17px }
+.prompt-card a:hover { text-decoration: underline; text-underline-offset: 4px }
+.book-row { display: grid; grid-template-columns: 36px 1fr }
+.book-row > span { grid-row: span 2; font: italic 22px var(--font-serif); color: var(--rust) }
+@media (max-width: 980px) {
+
+  .masthead > div { padding-block: 10px 0; gap: 0 12px }
+  .masthead nav { order: 3; width: 100%; justify-content: center }
+  .journal aside { max-width: none; width: 100% }
+  .journal section[aria-busy] { max-width: none }
+}
+@media (max-width: 700px) {
+
+  .masthead > div { padding-inline: 16px }
+  .masthead nav { justify-content: space-between; gap: 6px; font-size: 14px }
+  .masthead > div > div { margin-left: auto }
+  .wordmark { font-size: 23px; gap: 6px }
+  .wordmark span { width: 26px; height: 30px; font-size: 28px }
+  .masthead a.rounded-full { padding-inline: 10px }
+  .masthead [role=group] a { min-width: 26px }
+  .journal [role=group] button { padding: 0 12px; font-size: 13px }
+  .journal-entry header { flex-wrap: wrap; gap: 10px }
+  .journal-entry time { font-size: 12px }
+}
+@media (max-width: 470px) {
+  .masthead > div > div { width: 100%; justify-content: space-between }
+  .masthead > div > div > div:last-child { margin-left: auto }
+  .masthead .wordmark { margin: 5px auto }
 }

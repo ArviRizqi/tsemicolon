@@ -16,7 +16,7 @@ export function PostCard({ post, locale }: { post: Post; locale: Locale }) {
   const href = localizedHref(locale, `/tulisan/${post.slug}`);
 
   return (
-    <article className="border-b border-line py-10">
+    <article className="journal-entry border-b border-line py-8">
       <header className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3 text-sm">
           <Avatar name={post.author.displayName} />
@@ -30,7 +30,8 @@ export function PostCard({ post, locale }: { post: Post; locale: Locale }) {
             {formatDateShort(post.publishedAt, locale)}
           </time>
         </div>
-        <p className="shrink-0 text-xs font-medium uppercase tracking-[0.08em] text-muted">
+        <p className="genre-label shrink-0 text-xs font-medium uppercase tracking-[0.08em] text-muted">
+          {post.type === "prose" && <span className="mr-2 normal-case">{Math.ceil(post.body.trim().split(/\s+/).length / 200)} {locale === "id" ? "menit" : "min"} ·</span>}
           {copy.types[post.type]} · {localeCodes[post.lang]}
         </p>
       </header>
@@ -38,7 +39,7 @@ export function PostCard({ post, locale }: { post: Post; locale: Locale }) {
       {post.title && (
         <h2
           lang={post.lang}
-          className="mb-4 mt-6 font-serif text-[30px] font-medium leading-tight tracking-tight"
+          className="mb-4 mt-5 wrap-anywhere font-serif text-[30px] font-medium leading-tight tracking-tight"
         >
           <Link href={href} className="hover:underline">
             {post.title}
